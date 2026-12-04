@@ -30,11 +30,11 @@ jobs:
         run: flutter pub get
 
       - name: Build debug APK (arm64-v8a)
-        run: flutter build apk --debug --target-platform android-arm64
+        run: flutter build apk --debug --split-per-abi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ares-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
           if-no-files-found: error
