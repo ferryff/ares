@@ -124,6 +124,7 @@ class _NgBotsLandingState extends State<NgBotsLanding> {
         storedId: chat.sessionId,
         title: botCanonicalChatTitle,
         profile: chat.profile,
+        bot: bot,
       );
       await Navigator.of(
         context,

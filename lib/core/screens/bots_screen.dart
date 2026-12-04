@@ -14,6 +14,7 @@ import '../theme/hermes_theme.dart';
 import '../widgets/bot_desktop_viewer.dart';
 import '../../nextgen/data/chat_controller.dart';
 import '../../nextgen/data/nextgen_gateway.dart';
+import '../../nextgen/ui/bot_profile_page.dart';
 import '../../nextgen/ui/chat_view.dart';
 import '../../nextgen/ui/nextgen_scope.dart';
 import 'bot_profile_forms.dart';
@@ -3144,6 +3145,7 @@ class BotChatPage extends StatefulWidget {
     required this.storedId,
     required this.title,
     required this.profile,
+    this.bot,
     this.gatewayFactory,
     this.classicChatBuilder,
   });
@@ -3155,6 +3157,10 @@ class BotChatPage extends StatefulWidget {
 
   /// The bot: the profile that owns [storedId].
   final String profile;
+
+  /// The roster row, when this page was opened from a bot list. Its name and
+  /// face fill the header and open the bot's profile page.
+  final BotRosterProfile? bot;
 
   /// Builds the NextGen chat's gateway. Tests record what it is given.
   @visibleForTesting
@@ -3219,6 +3225,57 @@ class _BotChatPageState extends State<BotChatPage> {
     }
   }
 
+  void _openProfile(BotRosterProfile bot) {
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => BotProfilePage(bot: bot, chatModel: _chat?.model),
+        ),
+      ),
+    );
+  }
+
+  Widget _botHeader(BotRosterProfile bot, String? chatModel) {
+    final look = botAppearance(bot.name, bot.look);
+    return GestureDetector(
+      key: const ValueKey('bot-chat-header'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _openProfile(bot),
+      child: Row(
+        children: [
+          const SizedBox(width: 8),
+          BotFace(
+            name: bot.name,
+            shape: look.shape,
+            color: look.color,
+            size: 32,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  botDesktopDisplayName(bot),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (chatModel != null && chatModel.isNotEmpty)
+                  Text(
+                    chatModel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _chat?.dispose();
@@ -3247,8 +3304,14 @@ class _BotChatPageState extends State<BotChatPage> {
     }
     final chat = _chat;
     final gateway = _gateway;
+    final bot = widget.bot;
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.title} · ${widget.profile}')),
+      appBar: AppBar(
+        titleSpacing: 0,
+        title: bot == null
+            ? Text('${widget.title} · ${widget.profile}')
+            : _botHeader(bot, chat?.model),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _failure != null || chat == null || gateway == null
