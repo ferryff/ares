@@ -111,6 +111,13 @@ class _TrackedNextGenGateway extends NextGenGateway {
   @override
   void start() {}
 
+  final WsClient _socket = WsClient('https://hermes.test'); // Never connected.
+
+  @override
+  Future<WsClient> connected({
+    Duration timeout = const Duration(seconds: 20),
+  }) async => _socket;
+
   @override
   Future<Map<String, dynamic>> call(
     String method,

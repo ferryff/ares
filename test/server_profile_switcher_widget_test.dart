@@ -9,6 +9,7 @@ import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/gateway_turn_application_controller.dart';
 import 'package:hermes_android/core/services/hermes_sign_in.dart';
 import 'package:hermes_android/core/services/server_profile_switcher.dart';
+import 'package:hermes_android/core/services/ws_client.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:hermes_android/core/widgets/server_profile_sheet.dart';
@@ -116,6 +117,13 @@ class _FakeNextGenGateway extends NextGenGateway {
 
   @override
   void start() {}
+
+  final WsClient _socket = WsClient('https://hermes.test'); // Never connected.
+
+  @override
+  Future<WsClient> connected({
+    Duration timeout = const Duration(seconds: 20),
+  }) async => _socket;
 }
 
 Session _session(String id, String title) => Session(

@@ -13,6 +13,7 @@ import 'package:hermes_android/nextgen/data/chat_controller.dart';
 import 'package:hermes_android/nextgen/nextgen_l10n.dart';
 import 'package:hermes_android/nextgen/nextgen_preferences.dart';
 import 'package:hermes_android/nextgen/theme/nextgen_theme.dart';
+import 'package:hermes_android/nextgen/ui/bots_landing.dart';
 import 'package:hermes_android/nextgen/ui/brand.dart';
 import 'package:hermes_android/nextgen/ui/chat_view.dart';
 import 'package:hermes_android/nextgen/ui/main_page.dart';
@@ -93,7 +94,7 @@ Future<void> _newChat(WidgetTester t) async {
   await t.ensureVisible(button);
   await t.tap(button);
   await _frames(t);
-  expect(find.byType(NgBrandLanding), findsNothing);
+  expect(find.byType(NgBotsLanding), findsNothing);
   expect(find.byType(NgChatView), findsOneWidget);
 }
 
@@ -118,7 +119,7 @@ void main() {
     t,
   ) async {
     final gateway = await _app(t);
-    expect(find.byType(NgBrandLanding), findsOneWidget);
+    expect(find.byType(NgBotsLanding), findsOneWidget);
     expect(find.byType(NgChatView), findsNothing);
     expect(gateway.calls.where((c) => c.method == 'session.resume'), isEmpty);
     await _newChat(t);
@@ -126,7 +127,7 @@ void main() {
     // Back retains the current chat and opens the drawer, not the landing.
     await t.binding.handlePopRoute();
     await _frames(t);
-    expect(find.byType(NgBrandLanding), findsNothing);
+    expect(find.byType(NgBotsLanding), findsNothing);
     expect(find.text('Search chats'), findsOneWidget);
   });
 
@@ -137,33 +138,31 @@ void main() {
       await _newChat(t);
       await t.pumpWidget(const SizedBox.shrink());
       await _app(t);
-      expect(find.byType(NgBrandLanding), findsOneWidget);
+      expect(find.byType(NgBotsLanding), findsOneWidget);
       expect(find.byType(NgChatView), findsNothing);
     },
   );
 
-  testWidgets(
-    'Open a chat opens discoverable drawer then selection leaves landing',
-    (t) async {
-      await _app(t);
-      await t.tap(find.byKey(const Key('ng-brand-open-chat')));
-      await _frames(t);
-      expect(find.text('Search chats'), findsOneWidget);
-      await t.tap(find.text('Draft release notes').hitTestable());
-      await _frames(t);
-      expect(find.byType(NgBrandLanding), findsNothing);
-      expect(
-        t.widget<NgChatView>(find.byType(NgChatView)).chat.storedId,
-        'release',
-      );
-    },
-  );
-
-  testWidgets('Recent row opens its chat directly', (t) async {
+  testWidgets('Rooms tab lists chats and selection leaves landing', (t) async {
     await _app(t);
-    await t.tap(find.byKey(const Key('ng-brand-recent-release')));
+    await t.tap(find.text('Rooms'));
     await _frames(t);
-    expect(find.byType(NgBrandLanding), findsNothing);
+    await t.tap(find.text('Draft release notes').hitTestable());
+    await _frames(t);
+    expect(find.byType(NgBotsLanding), findsNothing);
+    expect(
+      t.widget<NgChatView>(find.byType(NgChatView)).chat.storedId,
+      'release',
+    );
+  });
+
+  testWidgets('Rooms row opens its chat directly', (t) async {
+    await _app(t);
+    await t.tap(find.text('Rooms'));
+    await _frames(t);
+    await t.tap(find.byKey(const Key('ng-rooms-row-release')));
+    await _frames(t);
+    expect(find.byType(NgBotsLanding), findsNothing);
     expect(
       t.widget<NgChatView>(find.byType(NgChatView)).chat.storedId,
       'release',
@@ -172,10 +171,10 @@ void main() {
 
   testWidgets('wide sidebar selection leaves landing', (t) async {
     await _app(t, size: const Size(1440, 900));
-    expect(find.byType(NgBrandLanding), findsOneWidget);
+    expect(find.byType(NgBotsLanding), findsOneWidget);
     await t.tap(find.text('Draft release notes').hitTestable());
     await _frames(t);
-    expect(find.byType(NgBrandLanding), findsNothing);
+    expect(find.byType(NgBotsLanding), findsNothing);
     expect(
       t.widget<NgChatView>(find.byType(NgChatView)).chat.storedId,
       'release',
@@ -187,7 +186,7 @@ void main() {
     (t) async {
       expect(routeNotificationToNextGen('demo', 'release'), isTrue);
       await _app(t);
-      expect(find.byType(NgBrandLanding), findsNothing);
+      expect(find.byType(NgBotsLanding), findsNothing);
       expect(
         t.widget<NgChatView>(find.byType(NgChatView)).chat.storedId,
         'release',
@@ -211,7 +210,7 @@ void main() {
         isTrue,
       );
       await _app(t);
-      expect(find.byType(NgBrandLanding), findsNothing);
+      expect(find.byType(NgBotsLanding), findsNothing);
       expect(
         t.widget<NgChatView>(find.byType(NgChatView)).chat.storedId,
         'release',
@@ -243,7 +242,7 @@ void main() {
       authority: authority,
     );
     await _app(t);
-    expect(find.byType(NgBrandLanding), findsNothing);
+    expect(find.byType(NgBotsLanding), findsNothing);
     expect(
       t.widget<NgChatView>(find.byType(NgChatView)).chat.storedId,
       'release',
@@ -260,7 +259,7 @@ void main() {
     ) async {
       HermesDeepLinkService.shared.pendingLink.value = link;
       final gateway = await _app(t);
-      expect(find.byType(NgBrandLanding), findsNothing);
+      expect(find.byType(NgBotsLanding), findsNothing);
       expect(find.byType(NgChatView), findsOneWidget);
       if (link.prefill != null) {
         expect(find.text(link.prefill!), findsOneWidget);
@@ -276,7 +275,7 @@ void main() {
       prefill: 'Shared action',
     );
     await _frames(t);
-    expect(find.byType(NgBrandLanding), findsNothing);
+    expect(find.byType(NgBotsLanding), findsNothing);
     expect(find.text('Shared action'), findsOneWidget);
   });
 
@@ -286,7 +285,7 @@ void main() {
       final shares = AndroidShareIntentService();
       shares.pendingShare.value = const AndroidSharePayload(text: 'Shared URL');
       final gateway = await _app(t, shares: shares);
-      expect(find.byType(NgBrandLanding), findsNothing);
+      expect(find.byType(NgBotsLanding), findsNothing);
       expect(find.text('Shared URL'), findsOneWidget);
       expect(shares.pendingShare.value, isNull);
       expect(gateway.calls.where((c) => c.method == 'prompt.submit'), isEmpty);
@@ -297,14 +296,14 @@ void main() {
     final launches = AndroidLaunchIntentService();
     launches.pendingQuickChat.value = true;
     await _app(t, launches: launches);
-    expect(find.byType(NgBrandLanding), findsNothing);
+    expect(find.byType(NgBotsLanding), findsNothing);
     expect(find.byType(NgChatView), findsOneWidget);
     expect(launches.pendingQuickChat.value, isFalse);
   });
 
   testWidgets('secondary chat views never install a landing', (t) async {
     await _app(t, pane: true);
-    expect(find.byType(NgBrandLanding), findsNothing);
+    expect(find.byType(NgBotsLanding), findsNothing);
     expect(find.byType(NgProjectGreeting), findsOneWidget);
   });
 
@@ -360,11 +359,9 @@ void main() {
   for (final locale in [const Locale('en'), const Locale('ar')]) {
     testWidgets('320x640 2x text landing and new chat fit $locale', (t) async {
       await _app(t, size: const Size(320, 640), scale: 2, locale: locale);
-      expect(find.byType(NgBrandLanding), findsOneWidget);
+      expect(find.byType(NgBotsLanding), findsOneWidget);
       expect(t.takeException(), isNull);
-      final semantics = t.ensureSemantics();
-      expect(find.bySemanticsLabel('Ares'), findsOneWidget);
-      semantics.dispose();
+      expect(find.text('Bots'), findsWidgets);
       await _newChat(t);
       final picker = find.byKey(const Key('nextgen-project-picker'));
       expect(picker, findsOneWidget);

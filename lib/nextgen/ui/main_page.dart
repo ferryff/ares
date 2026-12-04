@@ -24,8 +24,8 @@ import '../data/nextgen_gateway.dart';
 import '../data/chat_controller.dart';
 import '../nextgen_preferences.dart';
 import '../theme/nextgen_theme.dart';
+import 'bots_landing.dart';
 import 'capabilities_page.dart';
-import 'brand.dart';
 import 'chat_view.dart';
 import 'insights_page.dart';
 import 'more_page.dart';
@@ -1258,12 +1258,10 @@ class _NgMainPageState extends State<_NgMainContent>
     }
 
     final view = _landing
-        ? NgBrandLanding(
+        ? NgBotsLanding(
             sessions: _sessions!,
-            docked: docked,
             onNewChat: _newChat,
-            onOpen: _open,
-            onOpenChats: toggleSidebar,
+            onOpenSession: _open,
           )
         : chat == null
         ? const SizedBox.shrink()
