@@ -50,7 +50,11 @@ class _BotProfilePageState extends State<BotProfilePage> {
       _pane?.close();
       _pane = owner.pane();
       _target = null;
-      unawaited(_load());
+      // Load after the first frame: `profiles.describe` opens the lazy socket
+      // and must not fire a gateway notification while the tree is building.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_load());
+      });
     }
   }
 

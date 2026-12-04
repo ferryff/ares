@@ -22,13 +22,21 @@ class NgBotsLanding extends StatefulWidget {
   const NgBotsLanding({
     super.key,
     required this.sessions,
+    required this.docked,
     required this.onNewChat,
     required this.onOpenSession,
+    required this.onOpenChats,
   });
 
   final NgSessionsModel sessions;
+
+  /// The sidebar sits beside this pane (wide windows): no drawer button.
+  final bool docked;
   final VoidCallback onNewChat;
   final ValueChanged<Session> onOpenSession;
+
+  /// Opens the sessions drawer (compact windows).
+  final VoidCallback onOpenChats;
 
   @override
   State<NgBotsLanding> createState() => _NgBotsLandingState();
@@ -57,7 +65,11 @@ class _NgBotsLandingState extends State<NgBotsLanding> {
       _pane?.close();
       _pane = owner.pane();
       _target = null;
-      unawaited(_load());
+      // Load after the first frame: `profiles.list` opens the lazy socket and
+      // must not fire a gateway notification while the tree is building.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_load());
+      });
     }
   }
 
@@ -152,6 +164,14 @@ class _NgBotsLandingState extends State<NgBotsLanding> {
                 padding: const EdgeInsets.fromLTRB(20, 16, 8, 4),
                 child: Row(
                   children: [
+                    if (!widget.docked)
+                      IconButton(
+                        key: const ValueKey('ng-sidebar-button'),
+                        tooltip: ngL.ng_chats,
+                        color: c.text2,
+                        icon: const Icon(Icons.view_sidebar_outlined),
+                        onPressed: widget.onOpenChats,
+                      ),
                     Expanded(
                       child: Text(
                         title,

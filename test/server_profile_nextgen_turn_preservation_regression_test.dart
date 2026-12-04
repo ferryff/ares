@@ -217,9 +217,12 @@ void main() {
       );
       await _settle(tester);
 
-      // Open the chat from landing so work has a mounted NgChatController.
+      // Open the chat from the landing's Rooms tab so work has a mounted
+      // NgChatController.
+      await tester.tap(find.text('Rooms'));
+      await _settle(tester);
       await tester.tap(
-        find.byKey(const ValueKey('ng-brand-recent-shared-session')),
+        find.byKey(const ValueKey('ng-rooms-row-shared-session')),
       );
       await _settle(tester);
 
@@ -513,8 +516,10 @@ void main() {
       );
       await _settle(tester);
 
+      await tester.tap(find.text('Rooms'));
+      await _settle(tester);
       await tester.tap(
-        find.byKey(const ValueKey('ng-brand-recent-shared-session')),
+        find.byKey(const ValueKey('ng-rooms-row-shared-session')),
       );
       await _settle(tester);
 

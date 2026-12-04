@@ -361,7 +361,7 @@ void main() {
       await _app(t, size: const Size(320, 640), scale: 2, locale: locale);
       expect(find.byType(NgBotsLanding), findsOneWidget);
       expect(t.takeException(), isNull);
-      expect(find.text('Bots'), findsWidgets);
+      expect(find.byKey(const Key('ng-brand-new-chat')), findsOneWidget);
       await _newChat(t);
       final picker = find.byKey(const Key('nextgen-project-picker'));
       expect(picker, findsOneWidget);

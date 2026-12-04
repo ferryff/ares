@@ -1260,8 +1260,10 @@ class _NgMainPageState extends State<_NgMainContent>
     final view = _landing
         ? NgBotsLanding(
             sessions: _sessions!,
+            docked: docked,
             onNewChat: _newChat,
             onOpenSession: _open,
+            onOpenChats: toggleSidebar,
           )
         : chat == null
         ? const SizedBox.shrink()
